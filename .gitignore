@@ -1,0 +1,9 @@
+# CAD exchange files written by cad/tools/export.cjs (about 190 MB); regenerate them, or use the Export tab
+cad/out/
+
+# one-off patch scripts, already applied to the sources
+cad/tools/_*.py
+
+node_modules/
+.DS_Store
+Thumbs.db

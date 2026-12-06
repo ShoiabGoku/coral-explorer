@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RATNAKAR CAD model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* VOICE: an engineering workstation: exact and calm, every number traceable to the model
+   IDEA: the CAD seat and its drawing office: model tree, viewport, property sheet, title-blocked drawings
+   PICTURE: the live 3D model of the whole vehicle, clickable down to the last screw, filling the first screen
+   COLOUR and TYPE: white sheet, ink #111, titanium grey, syntactic-foam orange #ff5a1f as the one accent; graphite at night; Archivo, wide 800 for titles
+   LAYOUT: tabs across the top; tree | viewport | datasheet; under 900px the viewport comes first, then the sheet, then the tree */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--panel:light-dark(#f5f6f7,#181b1e);--ink:light-dark(#111,#e8eaec);--mute:light-dark(#5b6166,#9ba2a8);
+--line:light-dark(#dcdfe2,#2b3034);--acc:#ff5a1f;--acc2:light-dark(#b93d0a,#ff9066);--ti:#8e959b;--hi:light-dark(#fff1ea,#2b1b13);--ok:light-dark(#1d7a3a,#5fd38a);--bad:light-dark(#b42318,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-weight:800;font-stretch:112%;line-height:1.08;margin:0;text-wrap:balance}
+header.top{display:flex;align-items:center;gap:8px 18px;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:22px;letter-spacing:.01em}
+.brand h1 i{font-style:normal;color:var(--acc)}
+.brand span{color:var(--mute);font-size:14px}
+nav.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;max-width:100%}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+nav.tabs a:hover{background:var(--panel)}
+nav.tabs a[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{flex:1;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+/* model view */
+#v-model{display:grid;grid-template-columns:280px minmax(0,1fr) 390px;grid-template-rows:minmax(0,1fr);height:calc(100dvh - var(--hh,62px));min-height:540px}
+#v-model>*{min-height:0}
+.tree{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);overflow:hidden}
+.tree .q{padding:10px}
+.tree input[type=search]{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.tree .tstat{padding:0 12px 6px;color:var(--mute);font-size:13px}
+#tree{flex:1;overflow:auto;padding:0 4px 16px;font-size:14px}
+.row{display:flex;align-items:center;gap:4px;min-height:32px;border-radius:6px}
+.row:hover{background:light-dark(#e9ecee,#22262a)}
+.row.on{background:var(--hi)}
+.row .nm{flex:1;text-align:left;background:none;border:0;padding:5px 4px;display:flex;gap:6px;align-items:baseline;line-height:1.25}
+.pn{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;flex:none}
+.srow{margin-top:8px;padding:2px 6px;font-size:13px}
+.srow b{flex:1;font-weight:700}
+.srow em{font-style:normal;color:var(--mute);font-size:12px}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.car,.eye{flex:none;width:28px;height:28px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--mute)}
+.car::before{content:"";width:0;height:0;border:5px solid transparent;border-left:6px solid currentColor;transform:translateX(3px);transition:transform .15s}
+.car[aria-expanded=true]::before{transform:translate(1px,2px) rotate(90deg)}
+.eye::before{content:"";width:13px;height:8px;border:2px solid currentColor;border-radius:50%/60%}
+.eye.off::before{opacity:.35;border-style:dashed}
+.eye.mix::before{border-right-color:transparent}
+.kids{padding-left:28px}
+.prow .nm{font-size:13px}
+.prow.dflt .nm{color:var(--mute)}
+.vp{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,light-dark(#fbfbfc,#1d2125),light-dark(#d5dade,#060708));touch-action:none}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tb{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3}
+.grp{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden;pointer-events:auto;box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.grp button,.grp label{background:light-dark(rgb(255 255 255/.92),rgb(24 27 30/.92));border:0;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.grp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grp select{border:0;background:transparent;font-size:13px;font-weight:600;min-height:32px}
+.bb{position:absolute;left:10px;right:10px;bottom:34px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3}
+.bb .grp label{font-weight:500}
+.bb input[type=range]{width:min(220px,30vw);accent-color:var(--acc)}
+.status{position:absolute;left:0;right:0;bottom:0;padding:5px 12px;font-size:12.5px;color:var(--mute);background:light-dark(rgb(255 255 255/.75),rgb(12 14 16/.75));display:flex;gap:16px;z-index:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status b{color:var(--ink);font-weight:600}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.lab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:auto;cursor:pointer;color:light-dark(#111,#f2f3f4)}
+.lab i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px light-dark(#fff,#111)}
+.lab span{background:light-dark(rgb(255 255 255/.86),rgb(18 20 22/.86));padding:1px 6px;border-radius:5px}
+.tag{position:absolute;left:0;top:0;font:800 12px/1 Archivo,sans-serif;padding:4px 6px;border-radius:5px;color:#fff;z-index:2;pointer-events:none;display:none}
+.prog{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:light-dark(rgb(255 255 255/.6),rgb(10 12 14/.6))}
+.prog div{width:min(360px,80%);text-align:center;font-weight:600}
+.prog i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:var(--acc)}
+.sheet{border-left:1px solid var(--line);overflow:auto;padding:18px 18px 40px}
+.crumb{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crumb button{background:none;border:0;padding:0;color:var(--acc2);text-decoration:underline;text-underline-offset:2px}
+.sheet h2{font-size:26px;margin:8px 0 4px}
+.sheet h3{font-size:16px;margin:22px 0 6px;font-stretch:105%}
+.pid{color:var(--mute);font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.acts button,.btn{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;font-weight:600}
+.acts button:hover,.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0;font-size:14px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.sheet p{margin:6px 0 0;max-width:68ch}
+.note{border-left:3px solid var(--acc);padding:6px 10px;background:var(--panel);border-radius:0 6px 6px 0;font-size:14px}
+table{border-collapse:collapse;width:100%}
+table.spec{font-size:13.5px}
+table.spec td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.spec td:first-child{color:var(--mute);width:42%}
+table.pl{font-size:13px}
+table.pl td,table.pl th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.pl th{font-weight:700;color:var(--mute);font-size:12px}
+table.pl tr[data-selp]{cursor:pointer}
+table.pl tr[data-selp]:hover{background:var(--hi)}
+table.pl tr.on{background:var(--hi)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--c,var(--ti));margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--panel);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--mute)}
+.hint{color:var(--mute);font-size:13.5px}
+/* pages */
+.page{width:100%;max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,36px) max(3vw,16px) 60px}
+.page>h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:8px}
+.page .lede{color:var(--mute);max-width:80ch;margin:0 0 18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h3{font-size:17px;margin-bottom:8px}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:340px}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:14px}
+.ctl select,.ctl input[type=search]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:15px}
+.ctl input[type=range]{accent-color:var(--acc);width:180px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;text-align:left}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:flex;height:14px;border-radius:3px;overflow:hidden;margin-top:6px}
+.legend i{flex:1}
+.lg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.good{color:var(--ok);font-weight:700}.poor{color:var(--bad);font-weight:700}
+.sheetwrap{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:auto}
+.sheetwrap svg{display:block;width:100%;height:auto;min-width:720px}
+.msg{font-size:14px;color:var(--mute);min-height:1.5em}
+@media (max-width:1100px){#v-model{grid-template-columns:250px minmax(0,1fr) 330px}}
+@media (max-width:900px){
+ #v-model{display:flex;flex-direction:column;height:auto}
+ .vp{order:1;height:68vh;min-height:420px}.sheet{order:2;border:0;border-top:1px solid var(--line)}.tree{order:3;border:0;border-top:1px solid var(--line);max-height:70vh}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ nav.tabs{margin-left:0;width:100%}
+}
+@media (max-width:600px){
+ .brand span{display:none}
+ nav.tabs a{padding:0 10px}
+ .grp button,.grp label{min-height:40px;padding:0 8px}
+ table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+}
+@media (pointer:coarse){.grp button,.grp label,.row{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="top" id="hdr">
+  <div class="brand"><h1>RATNAKAR <i>CAD</i></h1><span>6,000 m reef-to-rift explorer: every part, material and sensor, modelled to size</span></div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#model" data-v="model">3D model</a><a href="#mass" data-v="mass">Mass and trim</a><a href="#fea" data-v="fea">Pressure FEA</a><a href="#drawings" data-v="drawings">Drawings</a><a href="#parts" data-v="parts">Parts list</a><a href="#export" data-v="export">Export</a>
+  </nav>
+</header>
+<main>
+<section class="view" id="v-model" aria-label="3D model">
+  <aside class="tree" aria-label="Model tree">
+    <div class="q"><input id="q" type="search" placeholder="Search parts, numbers, materials" aria-label="Search the model tree" autocomplete="off"></div>
+    <div class="tstat" id="tstat">Loading the model…</div>
+    <div id="tree"></div>
+  </aside>
+  <div class="vp" id="vp">
+    <canvas id="cv" aria-label="3D view of the vehicle. Drag to orbit, scroll to zoom, click a part for its datasheet."></canvas>
+    <div id="labels"></div>
+    <div class="tag" id="tagG" style="background:#111">G</div><div class="tag" id="tagB" style="background:#ff5a1f">B</div>
+    <div class="tag" id="mlab" style="background:#111;font-weight:600"></div>
+    <div class="tb">
+      <div class="grp" role="group" aria-label="Standard views"><button data-view="iso">Iso</button><button data-view="port">Side</button><button data-view="bow">Bow</button><button data-view="stern">Stern</button><button data-view="top">Top</button><button data-view="under">Under</button></div>
+      <div class="grp"><button data-act="fit" title="Fit all (F)">Fit</button><button data-act="ortho" aria-pressed="false">Ortho</button></div>
+      <div class="grp"><label>Fairing and foam <select id="shellSel"><option value="solid">Solid</option><option value="xray" selected>X-ray</option><option value="hidden">Hidden</option></select></label></div>
+      <div class="grp"><label>Colour <select id="colSel"><option value="mat">Material</option><option value="sys">System</option></select></label></div>
+      <div class="grp"><button data-act="edges" aria-pressed="false">Edges</button><button data-act="labels" aria-pressed="false">Labels</button><button data-act="cg" aria-pressed="false">CG and CB</button><button data-act="measure" aria-pressed="false">Measure</button></div>
+      <div class="grp"><button data-act="showall">Show all</button></div>
+    </div>
+    <div class="bb">
+      <div class="grp"><label>Section <select id="secAx"><option value="off">Off</option><option value="fs">Across (FS)</option><option value="bl">Lengthwise (BL)</option><option value="wl">Level (WL)</option></select></label><label><input id="secVal" type="range" min="0" max="1" step="1" value="0" aria-label="Section plane position" disabled></label><button data-act="flip" disabled id="secFlip">Flip</button></div>
+      <div class="grp"><label>Explode <input id="exVal" type="range" min="0" max="100" value="0" aria-label="Exploded view"></label></div>
+    </div>
+    <div class="status" id="status">Drag to orbit · right-drag to pan · scroll to zoom · click a part for its datasheet</div>
+    <div class="prog" id="prog"><div><span id="progT">Building the model…</span><i><b id="progB"></b></i></div></div>
+  </div>
+  <aside class="sheet" id="sheet" aria-live="polite"><p class="hint">Loading…</p></aside>
+</section>
+
+<section class="view" id="v-mass" hidden aria-label="Mass and trim">
+  <div class="page"><h2>Mass, buoyancy and trim</h2>
+  <p class="lede">Every number below is summed from the solid model: each part's exact volume times its material density, each housing's displaced volume, plus the oil fills. The vehicle must sink with its weights on, hover once the descent weights drop, and float up from any depth once the ascent weights go.</p>
+  <div id="massBody" class="msg">Waiting for the model…</div></div>
+</section>
+
+<section class="view" id="v-fea" hidden aria-label="Pressure FEA">
+  <div class="page"><h2>Pressure housings at 6,000 m</h2>
+  <p class="lede">Axisymmetric finite-element analysis of the titanium housings under sea pressure: 8-node quadrilaterals, solved here in your browser. The solver is first checked against the exact thick-wall (Lamé) solutions, then run on the real housing shapes, including the cylinder-to-dome junctions and a flat end plate, where the simple formulas stop.</p>
+  <div id="feaBody" class="msg">Waiting for the model…</div></div>
+</section>
+
+<section class="view" id="v-drawings" hidden aria-label="Drawings">
+  <div class="page"><h2>Drawings</h2>
+  <p class="lede">Third-angle orthographic drawings made from the model: a general arrangement of the whole vehicle with item balloons, and a sheet for any single assembly with its own parts list. Dimensions are in millimetres, at true scale on an A1 sheet.</p>
+  <div id="drwBody" class="msg">Waiting for the model…</div></div>
+</section>
+
+<section class="view" id="v-parts" hidden aria-label="Parts list">
+  <div class="page"><h2>Parts list</h2>
+  <p class="lede">The bill of materials, straight from the model: part number, description, material and its purchasing standard, quantity and mass, for all assemblies and every part in them.</p>
+  <div id="bomBody" class="msg">Waiting for the model…</div></div>
+</section>
+
+<section class="view" id="v-export" hidden aria-label="Export">
+  <div class="page"><h2>Export the CAD model</h2>
+  <p class="lede">Take the geometry into SolidWorks, CATIA, Creo, NX, Inventor, Fusion, SpaceClaim or ANSYS. STEP is the one to use for CAD: it carries the assembly structure, part names and colours, and exact surfaces for every turned and extruded part. Files are generated here in the page and saved as one zip.</p>
+  <div id="expBody" class="msg">Waiting for the model…</div></div>
+</section>
+</main>
+
+<script src="src/kernel.js"></script>
+<script src="src/materials.js"></script>
+<script src="src/model/core.js"></script>
+<script src="src/model/structure.js"></script>
+<script src="src/model/hulls.js"></script>
+<script src="src/model/vbs.js"></script>
+<script src="src/model/power.js"></script>
+<script src="src/model/propulsion.js"></script>
+<script src="src/model/navcom.js"></script>
+<script src="src/model/geo.js"></script>
+<script src="src/model/imaging.js"></script>
+<script src="src/model/chem.js"></script>
+<script src="src/model/sampling.js"></script>
+<script src="src/model/mounts.js"></script>
+<script src="src/mass.js"></script>
+<script src="src/step.js"></script>
+<script src="src/exportfmt.js"></script>
+<script src="src/fea.js"></script>
+<script type="module" src="src/app/viewer.js"></script>
+</body>
+</html>

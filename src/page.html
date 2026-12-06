@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratnakar seafloor explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering design dossier, exact and calm, for an aerospace engineer
+   IDEA a dive log: the page descends from a sunlit reef lagoon to the 6,000 m abyss, one depth band per chapter
+   PICTURE a cutaway general-arrangement drawing of the robot, every part named and clickable
+   COLOUR lagoon turquoise into ever-deeper ocean blues in full-width bands; coral red marks results, hot vents and the arm
+   TYPE Barlow Semi Condensed 600/700 for display and drawings, Barlow for text
+   LAYOUT laptop: title and key figures across the top, the cutaway full width beneath; phone: title, drawing, figures, parts */
+:root{color-scheme:light dark;--bg:light-dark(#c4efe9,#062f39);--bg2:light-dark(#9fe1da,#073644);--ink:light-dark(#05212d,#e3f6f5);--mut:light-dark(#29525f,#a7d2d4);--coral:#ff5d4d;--coralT:light-dark(#c8321f,#ff7a6b);--reef:light-dark(#0b7f77,#4ad3c6);--sensor:light-dark(#1d63c9,#62adff);--hull:light-dark(rgba(255,255,255,.42),rgba(9,48,60,.62));--tunnel:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));--line0:light-dark(rgba(5,33,45,.22),rgba(227,246,245,.22));--d:#e9f2f9;--dm:rgba(233,242,249,.78);--pan:rgba(255,255,255,.055);--ln:rgba(255,255,255,.15);--sky:#8fd0ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:#030e1b;color:var(--d);font:16.5px/1.58 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,54px);font-weight:700}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:700;max-width:24ch}
+h3{font-size:22px;font-weight:600;line-height:1.15}
+h4{font-size:18px;font-weight:600}
+p{margin:.6em 0;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.band{padding:clamp(30px,4.5vw,68px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(30px,4.5vw,68px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.z0{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 55%,var(--bg2) 100%);color:var(--ink)}
+.z1{background:#0d5f86}.z2{background:#0b4b72}.z3{background:#093c5f}.z4{background:#072f4d}.z5{background:#06253e}.z6{background:#051c31}.z7{background:#041525}.z8{background:#030e1b}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:18px}
+.dz{font:600 clamp(26px,3vw,38px)/1 "Barlow Semi Condensed",sans-serif;color:var(--dm);white-space:nowrap;text-align:right}
+.dz small{display:block;font:500 15px/1.3 Barlow,sans-serif;margin-top:4px}
+.lede{font-size:18.5px;max-width:62ch}
+.mut{color:var(--dm)}.z0 .mut{color:var(--mut)}
+.note{font-size:14px;color:var(--dm)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* nav */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);border-bottom:1px solid var(--line0);z-index:20}
+.brand{font:700 21px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.02em;text-decoration:none;margin-right:6px}
+.links{display:flex;flex-wrap:wrap;gap:2px 14px;flex:1}
+.links a{text-decoration:none;font-size:15px;padding:8px 0;color:var(--mut)}
+.links a:hover,.links a.on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.gauge{font:600 15px/1 "Barlow Semi Condensed",sans-serif;padding:7px 12px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap}
+@media(min-width:900px){.bar{position:sticky;top:0;backdrop-filter:blur(6px)}}
+/* hero */
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 44px;align-items:end;padding-top:clamp(18px,3vw,40px)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;margin:0}
+.figs div{border-top:2px solid var(--ink);padding-top:8px}
+.figs dt{font-size:14px;color:var(--mut)}
+.figs dd{margin:2px 0 0;font:700 clamp(24px,2.6vw,32px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.figs dd small{font:500 14px/1.2 Barlow,sans-serif;display:block;color:var(--mut);margin-top:3px}
+.cut{margin:18px 0 0}
+.cutbox{position:relative}
+#cutsvg{display:block;width:100%;height:auto;color:var(--ink);overflow:visible}
+#cutsvg [data-p]{cursor:pointer}
+#cutsvg .pt:hover>*,#cutsvg .pt.on>*{stroke:var(--coral);stroke-width:2.6}
+#cutsvg .lbl g:hover text:not(.nb){fill:var(--coralT)}
+#cutsvg .lbl text{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;fill:currentColor;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+#cutsvg .lbl .ln{stroke:currentColor;stroke-width:1;opacity:.55;fill:none}
+#cutsvg .lbl .dot{fill:var(--coral)}
+#cutsvg .lbl circle.nb{fill:var(--ink)}#cutsvg .lbl text.nb{fill:var(--bg);stroke:none}
+#cutsvg .lbl g.on text{fill:var(--coralT)}#cutsvg .lbl g.on circle.nb{fill:var(--coral)}#cutsvg .lbl g.on text.nb{fill:#1a0603}#cutsvg .lbl g{cursor:pointer}
+.arm-dep{opacity:0;transition:opacity .5s}.cut.dep .arm-dep{opacity:1}.cut.dep .arm-sto{opacity:.15}
+@media(prefers-reduced-motion:reduce){.arm-dep{transition:none}html{scroll-behavior:auto}}
+.cutcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:14px;color:var(--mut);margin-top:6px}
+.parts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 32px;margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line0);background:var(--hull);cursor:pointer;font-size:15px}
+.chip b{font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pd{border-left:3px solid var(--coral);padding:4px 0 4px 16px;min-height:150px}
+.pd h3{margin-bottom:4px}.pd p{margin:.35em 0}.pd .spec{font-weight:600}
+.cadlink{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0}.cadlink a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid currentColor;background:transparent;cursor:pointer;font-weight:600}
+.btn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#1a0603}
+/* shared dark-band parts */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:18px 20px}
+.card h3{margin-bottom:6px}.card p{margin:.4em 0}
+.card ul{margin:.4em 0;padding-left:1.1em}.card li{margin:.25em 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 16px;margin:12px 0}
+.kv div{border-top:1px solid var(--ln);padding-top:6px}
+.kv span{display:block;font-size:14px;color:var(--dm)}
+.kv b{font:700 23px/1.1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.kv b.hot{color:#ff8a7c}
+.fig{position:relative;min-height:300px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Barlow,system-ui,sans-serif}
+.chart text{font-size:13px;fill:var(--dm)}
+.chart .ax{stroke:var(--ln)}.chart .grid{stroke:rgba(255,255,255,.08)}
+.chart text.k{fill:var(--d);font-weight:600}
+.chart text.lab{paint-order:stroke;stroke:rgba(4,22,40,.92);stroke-width:4px;stroke-linejoin:round}
+/* dive */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:22px;counter-reset:st}
+.step{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:12px 14px 16px}
+.step svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.step h3{font-size:19px;margin-bottom:4px}.step p{font-size:15px;margin:.3em 0}
+.step .eq{font-weight:600;color:#ffd2cb}
+/* sim */
+.simctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0 10px}
+.simctl label{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.simctl output{min-width:4.5em;font-variant-numeric:tabular-nums;font-weight:600}
+.scene{position:relative;height:clamp(260px,38vw,430px);border-radius:14px;overflow:hidden;background:#05213f}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.modepill{position:absolute;right:12px;top:10px;max-width:calc(100% - 24px);background:rgba(3,14,27,.72);color:#fff;padding:6px 12px;border-radius:10px;font:600 15px/1.25 "Barlow Semi Condensed",sans-serif}
+.scrub{width:100%;margin:10px 0 0}
+.simlow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:14px}
+.traces{position:relative;height:330px;color:var(--d)}
+.traces canvas{position:absolute;inset:0;width:100%;height:100%}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.stat div{border-top:1px solid var(--ln);padding-top:5px}.stat span{display:block;font-size:13px;color:var(--dm)}.stat b{font:700 21px/1.1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:#5fd6c8}
+.log{list-style:none;margin:12px 0 0;padding:0;max-height:230px;overflow:auto;font-size:14.5px;border-top:1px solid var(--ln)}
+.log li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+.log li time{font-variant-numeric:tabular-nums;color:var(--dm)}
+.log li.fut{display:none}.log li.now{background:rgba(255,93,77,.16)}
+.log li.mode{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--dm);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:14px}
+.flow>div{flex:1 1 150px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;font-size:15px}
+.flow>div b{display:block;font:600 18px/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:4px}
+.flow>.arr{flex:0 0 auto;background:none;border:0;padding:0;display:grid;place-items:center;font-size:22px;color:#ff8a7c}
+.flow>div.gov{border-color:#ff8a7c}
+/* workbench */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;border-bottom:1px solid var(--ln)}
+.tab{min-height:44px;padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:none;cursor:pointer;font-weight:600;color:var(--dm)}
+.tab[aria-selected=true]{background:var(--pan);border-color:var(--ln);color:var(--d)}
+.panel{background:var(--pan);border:1px solid var(--ln);border-top:0;border-radius:0 0 14px 14px;padding:20px}
+.panel[hidden]{display:none}
+.pgrid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr);gap:22px 30px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.ctl label{font-size:15px}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range],.ctl select{grid-column:1/-1}
+input[type=range]{width:100%;height:30px;accent-color:var(--coral);background:transparent;cursor:pointer}
+select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:#0a2f4c;color:var(--d);font-size:16px}
+input[type=number]{width:5.2em;min-height:40px;padding:6px 8px;border-radius:8px;border:1px solid var(--ln);background:#0a2f4c;color:var(--d);font-size:16px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{min-height:42px;padding:6px 14px;border:0;background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--d);color:#062038;font-weight:600}
+.charts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cbox h4{margin:0 0 6px;font-size:16px}
+.verdict{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:600}
+.v-ok{background:rgba(95,214,200,.18);color:#8ff0e2}.v-warn{background:rgba(255,210,122,.18);color:#ffd27a}.v-bad{background:rgba(255,93,77,.2);color:#ff9c90}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-weight:600;color:var(--dm);font-size:14px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--ln)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}summary::-webkit-details-marker{display:none}summary::before{content:"\25B8";display:inline-block;width:1em;color:var(--coral);transition:transform .15s}details[open]>summary::before{transform:rotate(90deg)}
+/* reach rows */
+.reach{margin-top:8px}.reachhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-top:22px;border-top:1px solid var(--ln);padding-top:14px}.reachhd h4{margin:0;font-size:16px;max-width:34em}.reachsw{display:flex;align-items:center;gap:10px;font-size:15px}
+.rrow{display:grid;grid-template-columns:11.5rem minmax(0,1fr) 6.5rem;gap:10px;align-items:center;padding:3px 0}
+.rrow .nm{font-size:14.5px}.rrow .vl{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtrack{position:relative;height:16px;background:rgba(255,255,255,.06);border-radius:3px}
+.rtrack i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.rhead{display:grid;grid-template-columns:11.5rem minmax(0,1fr) 6.5rem;gap:10px;font-size:13px;color:var(--dm)}
+.rticks{position:relative;height:18px}.rticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.rgroup{font:600 15px "Barlow Semi Condensed",sans-serif;margin:10px 0 2px;color:var(--d)}
+/* senses */
+.sense h3{display:flex;justify-content:space-between;gap:10px}
+.sense dl{margin:8px 0 0}.sense dt{font-weight:600;margin-top:10px}.sense dd{margin:2px 0 0;font-size:15px;color:var(--dm)}
+.spec2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px 28px;margin-top:18px}
+.samp{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.samp button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:none;cursor:pointer;font-size:15px}
+.samp button[aria-pressed=true]{background:var(--d);color:#062038;font-weight:600}
+.els{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.els span{padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-size:14px;font-variant-numeric:tabular-nums}
+.mx td,.mx th{text-align:center;padding:7px 6px}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.mx tbody tr{cursor:pointer}.mx tbody tr:hover,.mx tbody tr.on{background:rgba(255,255,255,.07)}
+.mx tbody tr.on td:first-child{box-shadow:inset 3px 0 0 var(--coral)}
+.dots{letter-spacing:1px;color:#8fd0ff;white-space:nowrap}.dots.d3{color:#ff8a7c}
+/* resources */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:20px}
+.rc .dep{font:600 16px "Barlow Semi Condensed",sans-serif;color:#ff8a7c}
+.rc p{font-size:15.5px}
+.tl{margin-top:10px}
+.trow{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.trow .nm{font-size:15px}.trow .nm small{display:block;color:var(--dm);font-size:13px}
+.ttrack{position:relative;height:18px}
+.ttrack i{position:absolute;top:2px;bottom:2px;border-radius:9px;background:#8fd0ff}
+.ttrack i.hot{background:#ff8a7c}
+.taxis{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:12px;font-size:13px;color:var(--dm)}
+.taxis .rticks{height:20px}
+.marks{position:relative;height:0}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.vs .eqn{font:600 16px/1.4 "Barlow Semi Condensed",sans-serif;color:#ffd2cb;margin:6px 0}
+ol.rules{margin:16px 0 0;padding-left:1.3em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}
+ol.rules li{padding-left:4px}ol.rules b{display:block;font:600 18px/1.2 "Barlow Semi Condensed",sans-serif;margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.road .card{border-top:3px solid #5fd6c8}.road .card:nth-child(4){border-top-color:#ff8a7c}
+.refs{font-size:14.5px;color:var(--dm)}.refs li{margin:.35em 0}
+footer{padding:28px max(5vw,16px);background:#020912;color:var(--dm);font-size:14px}
+@media(max-width:1199px){.steps{grid-template-columns:minmax(0,1fr)}.step{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 20px;align-items:start}.step svg{grid-row:span 3}}
+@media(max-width:900px){.parts .pd{order:-1;min-height:0;margin-bottom:6px}.top,.parts,.pgrid,.simlow,.spec2{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.charts2,.grid2,.vs,ol.rules{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.hd{grid-template-columns:minmax(0,1fr)}.dz{text-align:left}}
+@media(max-width:600px){.simctl label{white-space:normal;flex-wrap:wrap}.simctl output{min-width:0}.simctl input[type=range]{width:150px}.grid3,.road{grid-template-columns:minmax(0,1fr)}.step{display:block}.step svg{max-width:300px}.rrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm vl" "tr tr";row-gap:4px;padding:5px 0}.rrow .nm{grid-area:nm}.rrow .vl{grid-area:vl}.rrow .rtrack{grid-area:tr}.rhead{grid-template-columns:minmax(0,1fr)}.rhead>span{display:none}.trow,.taxis{grid-template-columns:minmax(0,1fr);row-gap:4px}table{font-size:13.5px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);text-align:left;color:var(--dm);font-weight:600}.stat{grid-template-columns:repeat(2,minmax(0,1fr))}.traces{height:300px}}
+</style>
+</head>
+<body>
+<header class="z0" id="machine">
+  <nav class="bar" aria-label="Sections">
+    <a class="brand" href="#machine">RATNAKAR</a>
+    <div class="links">
+      <a href="#machine">Machine</a><a href="#dive">Diving</a><a href="#mission">Mission</a><a href="#physics">Physics</a><a href="#senses">Senses</a><a href="#resources">Resources</a><a href="#origins">Earth's story</a><a href="#rules">Reef and law</a><a href="#build">Specs and build</a>
+    </div>
+    <span class="gauge" id="gauge" aria-live="off">0 m, sunlit lagoon</span>
+  </nav>
+  <div class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="top">
+        <div>
+          <h1>Ratnakar: a robot that reads the seafloor, from coral reef to volcanic rift</h1>
+          <p class="lede">A 6,000-metre, hover-capable underwater robot. It follows a reef down a volcanic slope into hydrothermal vent fields, finds hidden minerals by their chemical, magnetic, electrical and light fingerprints, and brings home samples, without touching living coral. <span class="mut">Ratnākara, "mine of jewels", is an old Sanskrit name for the ocean. Every number on this page comes from one physics model you can change.</span></p>
+          <p class="cadlink"><a class="btn" href="https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6">Open the full 3D CAD model</a><span class="mut">All 2,042 parts with materials and datasheets, sensor internals, stress analysis, drawings and STEP files.</span></p>
+        </div>
+        <dl class="figs" id="figs"></dl>
+      </div>
+      <figure class="cut" id="cut">
+        <div class="cutbox">
+          <svg id="cutsvg" viewBox="0 0 1040 400" role="img" aria-label="Cutaway side view of the robot: foam buoyancy on top, titanium pressure housings and battery in the middle, sensors on the belly, the arm and sample carousel in the front bay, thrusters fore and aft.">
+            <defs>
+              <linearGradient id="tiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f7"/><stop offset="1" stop-color="#8e9ba7"/></linearGradient>
+              <pattern id="foamP" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f2e3c2"/><circle cx="2.5" cy="2.5" r="1.4" fill="#e2cf9f"/><circle cx="7" cy="6.5" r="1.1" fill="#e6d4a8"/></pattern>
+              <clipPath id="bodyClip"><path d="M118,200 C118,150 158,106 222,100 L780,92 C862,92 922,120 952,150 L952,240 C922,268 882,292 832,294 L212,296 C158,296 118,250 118,200 Z"/></clipPath>
+              <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+            </defs>
+            <ellipse cx="535" cy="334" rx="420" ry="10" fill="currentColor" opacity=".10"/>
+            <g data-p="mbes" opacity=".5"><path d="M533,308 L470,352 M533,308 L596,352" stroke="var(--sensor)" stroke-dasharray="3 4" fill="none"/></g>
+            <path class="c-body" d="M118,200 C118,150 158,106 222,100 L780,92 C862,92 922,120 952,150 L952,240 C922,268 882,292 832,294 L212,296 C158,296 118,250 118,200 Z" fill="var(--hull)" stroke="currentColor" stroke-width="2"/>
+            <g clip-path="url(#bodyClip)">
+              <g data-p="foam"><rect x="140" y="86" width="820" height="74" fill="url(#foamP)" stroke="none"/><path d="M140,160 L960,160" stroke="currentColor" stroke-opacity=".35" fill="none"/></g>
+              <g data-p="thr"><rect x="200" y="100" width="36" height="196" fill="var(--tunnel)" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 3"/><rect x="203" y="136" width="30" height="22" rx="4" fill="#22313a"/><path d="M206,147 L230,147" stroke="#e9eef2" stroke-width="2"/><rect x="840" y="100" width="36" height="196" fill="var(--tunnel)" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 3"/><rect x="843" y="136" width="30" height="22" rx="4" fill="#22313a"/><path d="M846,147 L870,147" stroke="#e9eef2" stroke-width="2"/></g>
+            </g>
+            <g data-p="thr"><circle cx="176" cy="238" r="15" fill="#22313a" stroke="currentColor"/><path d="M166,238 L186,238 M176,228 L176,248" stroke="#e9eef2" stroke-width="1.5"/><circle cx="902" cy="226" r="14" fill="#22313a" stroke="currentColor"/><path d="M893,226 L911,226 M902,217 L902,235" stroke="#e9eef2" stroke-width="1.5"/></g>
+            <g data-p="sci"><rect x="262" y="176" width="170" height="50" rx="25" fill="url(#tiG)" stroke="currentColor" stroke-width="1.5"/><rect x="292" y="190" width="70" height="10" rx="3" fill="#ff5d4d" opacity=".85"/><rect x="370" y="186" width="34" height="28" rx="3" fill="#33505f"/></g>
+            <g data-p="sphere"><circle cx="510" cy="215" r="43" fill="url(#tiG)" stroke="currentColor" stroke-width="1.5"/><circle cx="510" cy="215" r="39.5" fill="#24343e"/><path d="M482,203 L538,203 M478,216 L542,216 M482,229 L538,229" stroke="#6fe3c9" stroke-width="2" opacity=".75"/></g>
+            <g data-p="ins"><rect x="562" y="232" width="40" height="34" rx="4" fill="url(#tiG)" stroke="currentColor"/><circle cx="582" cy="249" r="8" fill="none" stroke="#24343e" stroke-width="2"/></g>
+            <g data-p="ms"><rect x="612" y="192" width="122" height="40" rx="20" fill="url(#tiG)" stroke="currentColor" stroke-width="1.5"/><path d="M630,212 L716,212" stroke="#24343e" stroke-width="3" stroke-dasharray="6 4"/></g>
+            <g data-p="vbs"><rect x="748" y="190" width="56" height="44" rx="10" fill="url(#tiG)" stroke="currentColor"/><ellipse cx="822" cy="214" rx="11" ry="17" fill="#e0c88f" stroke="currentColor"/></g>
+            <g data-p="batt"><rect x="602" y="246" width="200" height="44" rx="4" fill="#2f4b5a" stroke="currentColor"/><path d="M622,250 V286 M642,250 V286 M662,250 V286 M682,250 V286 M702,250 V286 M722,250 V286 M742,250 V286 M762,250 V286 M782,250 V286" stroke="#5f8496" stroke-width="1"/></g>
+            <g data-p="sas"><rect x="470" y="268" width="330" height="7" rx="3" fill="var(--sensor)" opacity=".85"/></g>
+            <g data-p="chem"><rect x="124" y="226" width="62" height="7" rx="3" fill="var(--sensor)"/><circle cx="132" cy="206" r="4.5" fill="var(--sensor)"/><circle cx="147" cy="214" r="3.5" fill="var(--sensor)"/></g>
+            <g data-p="fls"><rect x="128" y="168" width="24" height="17" rx="4" fill="var(--sensor)"/></g>
+            <g data-p="mag"><path d="M118,196 L40,196" stroke="#6b7a86" stroke-width="3.5" fill="none"/><rect x="12" y="189" width="30" height="14" rx="7" fill="var(--sensor)" stroke="currentColor"/></g>
+            <g data-p="samples"><rect x="340" y="254" width="64" height="38" rx="4" fill="#e9eef2" stroke="currentColor"/><path d="M350,258 V288 M362,258 V288 M374,258 V288 M386,258 V288 M396,258 V288" stroke="#ff5d4d" stroke-width="4" stroke-linecap="round" opacity=".8"/><rect x="410" y="256" width="13" height="34" rx="6" fill="url(#tiG)" stroke="currentColor"/><rect x="427" y="256" width="13" height="34" rx="6" fill="url(#tiG)" stroke="currentColor"/></g>
+            <g data-p="arm" class="arm-sto"><path d="M330,262 L252,272 L300,288" stroke="#ff5d4d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="330" cy="262" r="8" fill="#b8321f"/><circle cx="252" cy="272" r="6.5" fill="#b8321f"/><rect x="288" y="281" width="28" height="14" rx="3" fill="#ff5d4d" stroke="currentColor"/><circle cx="312" cy="288" r="2.5" fill="#fff"/></g>
+            <g data-p="arm" class="arm-dep"><path d="M330,262 L262,312 L188,340" stroke="#ff5d4d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="330" cy="262" r="8" fill="#b8321f"/><circle cx="262" cy="312" r="6.5" fill="#b8321f"/><rect x="160" y="333" width="28" height="14" rx="3" fill="#ff5d4d" stroke="currentColor"/><path d="M160,340 L150,344" stroke="#ff5d4d" stroke-width="3"/></g>
+            <g data-p="cam"><circle cx="455" cy="299" r="6" fill="#24343e" stroke="currentColor"/><rect x="468" y="295" width="28" height="9" rx="3" fill="var(--sensor)"/><circle cx="797" cy="298" r="6" fill="#24343e" stroke="currentColor"/><rect x="806" y="294" width="24" height="8" rx="3" fill="var(--sensor)"/></g>
+            <g data-p="mbes"><rect x="505" y="296" width="56" height="12" rx="3" fill="var(--sensor)" stroke="currentColor"/></g>
+            <g data-p="ins"><rect x="566" y="296" width="26" height="13" rx="3" fill="var(--sensor)" stroke="currentColor"/></g>
+            <g data-p="weights"><rect x="600" y="298" width="28" height="15" rx="2" fill="#4a4f55" stroke="currentColor"/><rect x="631" y="298" width="28" height="15" rx="2" fill="#4a4f55" stroke="currentColor"/></g>
+            <g data-p="sbp"><rect x="668" y="296" width="48" height="10" rx="3" fill="var(--sensor)" stroke="currentColor"/></g>
+            <g data-p="gamma"><rect x="724" y="294" width="64" height="14" rx="7" fill="url(#tiG)" stroke="currentColor"/></g>
+            <path d="M236,321 L846,321" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M250,296 L250,321 M596,296 L596,321 M832,294 L832,321" stroke="currentColor" stroke-width="3"/>
+            <g data-p="main"><rect x="938" y="160" width="58" height="72" rx="10" fill="#22313a" stroke="currentColor"/><path d="M952,170 L982,222 M982,170 L952,222" stroke="#e9eef2" stroke-width="2" opacity=".7"/></g>
+            <g data-p="mast"><rect x="600" y="83" width="112" height="7" rx="3" fill="url(#tiG)" stroke="currentColor"/><circle cx="716" cy="86" r="5" fill="#fff" stroke="currentColor"/><path d="M500,92 C500,78 520,78 520,92" fill="none" stroke="currentColor" stroke-width="2.5"/></g>
+            <g data-p="modem"><path d="M789,93 C789,78 815,78 815,93 Z" fill="var(--sensor)" stroke="currentColor"/></g>
+            <g data-p="sp"><path d="M952,252 C985,262 1005,268 1036,272" stroke="var(--sensor)" stroke-width="2" stroke-dasharray="7 4" fill="none"/><circle cx="984" cy="261" r="3.5" fill="#e9eef2" stroke="currentColor"/><circle cx="1012" cy="268" r="3.5" fill="#e9eef2" stroke="currentColor"/><circle cx="1034" cy="272" r="3.5" fill="#e9eef2" stroke="currentColor"/></g>
+            <g class="lbl" id="lbls"></g>
+          </svg>
+        </div>
+        <figcaption class="cutcap"><span>Side view, cut open. Length 4.2 m (5.0 m with the magnetometer boom), beam 1.3 m, height 1.2 m. Tap any part.</span><button class="btn" id="armBtn" type="button" aria-pressed="false">Deploy the arm</button></figcaption>
+      </figure>
+      <div class="parts">
+        <div><div class="chips" id="chips" role="group" aria-label="Parts of the robot"></div></div>
+        <div class="pd" id="pd" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band z1" id="dive" data-depth="0" data-zone="sunlit zone">
+  <div class="wrap">
+    <div class="hd"><h2>It sinks for free, works weightless and floats home</h2><div class="dz">0–200 m<small>sunlit zone</small></div></div>
+    <p class="lede">Archimedes decides everything about getting into the water. The robot displaces <b class="num" data-k="disp">1.62 m³</b> of seawater, so it is pushed up by about <b class="num" data-k="dispKg">1,680 kg</b>; its own mass is matched to that within a few kilograms. Steel plates make it heavy to sink and light to rise, so the long trip through the water column costs no battery at all.</p>
+    <div class="steps" id="steps"></div>
+    <p class="note" style="margin-top:14px">One subtle law helps: the robot is stiffer than seawater. Water is squeezed about <b data-k="sq6">2.7%</b> denser at 6,000 m, but titanium barely shrinks, so the deeper the robot goes the lighter it gets (about <b data-k="drift6">+23 kg</b> at 6,000 m). That makes depth self-stabilising: sink a little too far and it is pushed back up. A body softer than water, such as a diver's lungs, does the opposite.</p>
+  </div>
+</section>
+
+<section class="band z2" id="mission" data-depth="200" data-zone="twilight zone">
+  <div class="wrap">
+    <div class="hd"><h2>It finds a hidden vent by following its plume: wide sniffing first, close looking last</h2><div class="dz">200–1,000 m<small>twilight zone</small></div></div>
+    <p class="lede">Hot vents are rarely seen first; they are smelled. A vent's plume of mineral particles rises a few hundred metres, then spreads for kilometres with the current. Ratnakar runs the three-tier search proven by deep-ocean robots: <b>Tier 1</b> sniffs 200 m above the seafloor for particles, <b>Tier 2</b> maps at 50 m and follows the redox (Eh) signal that only fresh vent fluid gives, <b>Tier 3</b> photographs, scans and measures fields at 5 m, and only then does it hover and touch. Change the vent or the current and the robot re-plans its own dive.</p>
+    <div class="simctl">
+      <button class="btn pri" id="simPlay" type="button">Play</button>
+      <button class="btn" id="simReset" type="button">Restart</button>
+      <label for="simSpeed">Speed <select id="simSpeed"><option value="120">×120</option><option value="480" selected>×480</option><option value="1800">×1800</option></select></label>
+      <label for="simQ">Vent heat <input type="range" id="simQ" min="30" max="600" step="10" value="150"><output id="simQo">150 MW</output></label>
+      <label for="simU">Current <input type="range" id="simU" min="-0.08" max="0.08" step="0.01" value="-0.04"><output id="simUo">4 cm/s west</output></label>
+    </div>
+    <div class="scene" id="scene"><canvas id="simC" aria-label="Animated section from the reef to the vent field showing the robot's path, the plume and the relay boat"></canvas><div class="modepill" id="modepill" aria-live="polite"></div></div>
+    <label class="note" for="scrub" style="display:block;margin-top:8px">Mission time</label>
+    <input type="range" class="scrub" id="scrub" min="0" max="100" value="0" aria-label="Mission time">
+    <div class="legend" id="simLegend"></div>
+    <div class="simlow">
+      <div><div class="traces" id="tracesBox"><canvas id="trC" aria-label="Sensor traces: depth, turbidity, Eh, temperature anomaly, magnetic anomaly, self-potential"></canvas></div></div>
+      <div>
+        <div class="stat" id="simStat"></div>
+        <ul class="log" id="simLog" aria-label="Mission log"></ul>
+      </div>
+    </div>
+    <p class="note">A 2-D slice with illustrative terrain inspired by a volcanic island with fringing reefs, such as Barren Island in the Andaman Sea; vent chemistry and laser results are simulated. A real survey repeats each tier over an area, so a full dive lasts 20–30 hours rather than the 7–8 shown here.</p>
+    <h3 style="margin-top:28px">How it decides, with nobody steering</h3>
+    <div class="flow">
+      <div><b>Sense</b>40+ channels at up to 10 Hz: sonar, chemistry, fields, cameras, navigation.</div><div class="arr" aria-hidden="true">→</div>
+      <div><b>Understand</b>Maps the seafloor, estimates where the plume comes from, classifies coral, rock and animals in images.</div><div class="arr" aria-hidden="true">→</div>
+      <div><b>Plan</b>Chooses the next survey tier and the next track where it will learn most.</div><div class="arr" aria-hidden="true">→</div>
+      <div class="gov"><b>Safety governor</b>Hard limits it cannot override: depth, altitude per zone, no-touch reef map, vent keep-out, 20% energy reserve, leaks.</div><div class="arr" aria-hidden="true">→</div>
+      <div><b>Act</b>6-axis thrust, buoyancy trim, arm and lasers. Three independent weight releases if all else fails.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band z3" id="physics" data-depth="1000" data-zone="midnight zone">
+  <div class="wrap">
+    <div class="hd"><h2>Six laws decide almost everything about the design</h2><div class="dz">1,000 m<small>midnight zone begins</small></div></div>
+    <p class="lede">Each tab is a live calculator built on the same engine as the rest of the page: pressure from the ocean's own density, shell stability, Archimedes, drag, wave absorption and jet momentum. Move a slider and watch which design choice it forces.</p>
+    <div class="tabs" role="tablist" aria-label="Physics calculators">
+      <button class="tab" role="tab" id="t-hull" aria-controls="p-hull" aria-selected="true">Pressure hull</button>
+      <button class="tab" role="tab" id="t-buoy" aria-controls="p-buoy" aria-selected="false" tabindex="-1">Buoyancy and mass</button>
+      <button class="tab" role="tab" id="t-power" aria-controls="p-power" aria-selected="false" tabindex="-1">Power and range</button>
+      <button class="tab" role="tab" id="t-waves" aria-controls="p-waves" aria-selected="false" tabindex="-1">Why sound, not radio</button>
+      <button class="tab" role="tab" id="t-link" aria-controls="p-link" aria-selected="false" tabindex="-1">Acoustic link</button>
+      <button class="tab" role="tab" id="t-jet" aria-controls="p-jet" aria-selected="false" tabindex="-1">Reef-safe thrust</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-hull" aria-labelledby="t-hull">
+      <div class="pgrid">
+        <div>
+          <div class="ctl"><label for="hDepth">Depth</label><output id="hDepthO"></output><input type="range" id="hDepth" min="0" max="11000" step="100" value="6000"></div>
+          <div class="ctl"><label for="hMat">Material</label><span></span><select id="hMat"><option value="ti">Titanium Ti-6Al-4V</option><option value="al">Aluminium 7075-T6</option><option value="st">HY-100 steel</option><option value="ce">Alumina ceramic (brittle)</option></select></div>
+          <div class="ctl"><label for="hDia">Sphere inside diameter</label><output id="hDiaO"></output><input type="range" id="hDia" min="200" max="1000" step="2" value="406"></div>
+          <div class="ctl"><label for="hSf">Safety factor on collapse</label><output id="hSfO"></output><input type="range" id="hSf" min="1.2" max="2" step="0.05" value="1.5"></div>
+          <div class="kv" id="hOut"></div>
+          <p class="note">Collapse pressure is the lower of thick-wall (Lamé) yielding and elastic buckling: Zoelly's formula for the sphere with a 0.3 knock-down for imperfections, Windenburg–Trilling for the cylinder. A real hull is then proven by finite elements and a pressure-chamber test at 1.25× depth.</p>
+        </div>
+        <div class="charts2">
+          <div class="cbox"><h4>Wall needed rises with depth; titanium and ceramic stay thin</h4><div class="fig chart" id="chT"></div></div>
+          <div class="cbox"><h4>Above 1.0 a housing sinks on its own; steel never floats</h4><div class="fig chart" id="chWD"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-buoy" aria-labelledby="t-buoy" hidden>
+      <div class="pgrid">
+        <div>
+          <div class="ctl"><label for="bRate">Depth rating</label><span></span><select id="bRate"><option value="300">300 m (reef only)</option><option value="1000">1,000 m</option><option value="3000">3,000 m</option><option value="6000" selected>6,000 m (98% of the seafloor)</option><option value="11000">11,000 m (full ocean)</option></select></div>
+          <div class="ctl"><label for="bKwh">Battery</label><output id="bKwhO"></output><input type="range" id="bKwh" min="10" max="60" step="2" value="30"></div>
+          <div class="kv" id="bOut"></div>
+          <p class="note">Foam is sized so the working robot, ascent weight included, is 5 kg light; dropping that weight lifts it home even if every motor has failed. Deeper ratings need denser foam and thicker titanium, and each kilogram of either needs more foam to carry it: going from 6,000 m to full ocean depth adds about <b data-k="add11">0.8 tonnes</b>.</p>
+        </div>
+        <div>
+          <div class="cbox"><h4>The robot gets lighter as it sinks; compressible foam and oil cancel most of it</h4><div class="fig chart" id="chDrift"></div></div>
+          <p class="note" id="cadNote"></p>
+          <details><summary>Mass and buoyancy budget, part by part</summary><div class="scroll"><table id="budT"></table></div></details>
+          <details><summary>This budget against the CAD model, system by system</summary><div class="scroll"><table id="cadT"></table></div></details>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-power" aria-labelledby="t-power" hidden>
+      <div class="pgrid">
+        <div>
+          <div class="ctl"><label for="pV">Speed</label><output id="pVO"></output><input type="range" id="pV" min="0.2" max="2" step="0.05" value="1"></div>
+          <div class="ctl"><label for="pH">Hotel load (sensors, computers)</label><output id="pHO"></output><input type="range" id="pH" min="100" max="1200" step="1" value="303"></div>
+          <div class="ctl"><label for="pC">Drag area C<sub>D</sub>A</label><output id="pCO"></output><input type="range" id="pC" min="0.2" max="0.6" step="0.01" value="0.34"></div>
+          <div class="ctl"><label for="pE">Propulsive efficiency</label><output id="pEO"></output><input type="range" id="pE" min="0.3" max="0.6" step="0.01" value="0.45"></div>
+          <div class="kv" id="pOut"></div>
+          <p class="note">Propulsion power is ½ρC<sub>D</sub>Av³/η. Range per charge is best where propulsion uses exactly half the hotel load: v* = (P<sub>hotel</sub>η / ρC<sub>D</sub>A)<sup>1/3</sup>. Faster wastes energy on drag; slower wastes it keeping the lights on.</p>
+        </div>
+        <div>
+          <div class="cbox"><h4>Range peaks at one speed, set by how much the sensors draw</h4><div class="fig chart" id="chRange"></div></div>
+          <h4 style="margin-top:14px">Energy for a 2,000 m vent-field dive (edit the hours)</h4>
+          <div class="scroll"><table id="misT"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-waves" aria-labelledby="t-waves" hidden>
+      <div class="pgrid">
+        <div>
+          <p>Seawater conducts electricity (about 4.8 S/m), so radio waves die within centimetres to metres: GPS cannot reach even the top of the robot. Light does better but is gone within tens of metres, red first. Sound travels kilometres, and at low pitch thousands of kilometres. So the robot navigates by inertia and sonar, talks by sound and sees by sonar until it is close.</p>
+        </div>
+        <div class="cbox"><h4>Sound is slowest near 1,100 m: the SOFAR channel</h4><div class="fig chart" id="chC" style="min-height:260px"></div></div>
+      </div>
+      <div class="reachhd">
+        <h4>Distance at which seawater absorbs 99.9% of the power (30 dB), spreading ignored</h4>
+        <div class="reachsw"><span>Water for light</span><div class="seg" role="group" aria-label="Water type"><button type="button" id="wClear" aria-pressed="true">Clearest ocean</button><button type="button" id="wReef" aria-pressed="false">Reef lagoon</button></div></div>
+      </div>
+      <div class="reach" id="reach"></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-link" aria-labelledby="t-link" hidden>
+      <div class="pgrid">
+        <div>
+          <div class="ctl"><label for="lF">Carrier frequency</label><output id="lFO"></output><input type="range" id="lF" min="1" max="60" step="1" value="12"></div>
+          <div class="ctl"><label for="lB">Bandwidth</label><output id="lBO"></output><input type="range" id="lB" min="1" max="20" step="1" value="4"></div>
+          <div class="ctl"><label for="lS">Source level, dB re 1 µPa at 1 m</label><output id="lSO"></output><input type="range" id="lS" min="160" max="195" step="1" value="185"></div>
+          <div class="ctl"><label for="lR">Range</label><output id="lRO"></output><input type="range" id="lR" min="100" max="10000" step="100" value="3000"></div>
+          <div class="ctl"><label for="lW">Wind at the surface</label><output id="lWO"></output><input type="range" id="lW" min="0" max="20" step="1" value="5"></div>
+          <div class="ctl"><label for="lSh">Shipping activity</label><output id="lShO"></output><input type="range" id="lSh" min="0" max="1" step="0.1" value="0.5"></div>
+        </div>
+        <div>
+          <div class="kv" id="lOut"></div>
+          <div class="cbox"><h4>Low frequencies carry farther; high ones carry more data close by</h4><div class="fig chart" id="chLink"></div></div>
+          <p class="note">Transmission loss = 20 log r (spherical spreading) + absorption (Francois–Garrison). Noise from turbulence, shipping, wind and thermal agitation (the Wenz curves, as modelled by Stojanovic). Practical rate taken as 10% of the Shannon limit because of echoes and Doppler, and as zero below 3 dB signal to noise, where a modem cannot lock on.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-jet" aria-labelledby="t-jet" hidden>
+      <div class="pgrid">
+        <div>
+          <div class="ctl"><label for="jT">Thrust per vertical thruster</label><output id="jTO"></output><input type="range" id="jT" min="0" max="60" step="1" value="5"></div>
+          <div class="ctl"><label for="jD">Thruster duct diameter</label><output id="jDO"></output><input type="range" id="jD" min="0.1" max="0.3" step="0.01" value="0.2"></div>
+          <div class="ctl"><label for="jH">Height above the reef</label><output id="jHO"></output><input type="range" id="jH" min="0.5" max="8" step="0.1" value="3"></div>
+          <div class="ctl"><span>Jets point</span><span></span><div class="seg" role="group" aria-label="Jet direction"><button type="button" id="jDown" aria-pressed="true">Down, robot heavy</button><button type="button" id="jUp" aria-pressed="false">Up, robot light</button></div></div>
+          <div class="kv" id="jOut"></div>
+        </div>
+        <div>
+          <div class="cbox"><h4>A hovering robot blows a jet at the reef; trimming it light turns the jet upward</h4><div class="fig chart" id="chJet"></div></div>
+          <p class="note">Wake speed from actuator-disc momentum theory, √(2T/ρA); the jet then slows as 6.2 D<sub>j</sub>U<sub>j</sub>/x. Fine silt starts moving near 0.1–0.2 m/s and settles on coral polyps, so reef mode keeps the seabed speed under 0.1 m/s.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band z4" id="senses" data-depth="2000" data-zone="midnight zone, vent depths">
+  <div class="wrap">
+    <div class="hd"><h2>Six senses, thirty-one instruments, one question: what is this rock made of?</h2><div class="dz">2,000 m<small>vent depths</small></div></div>
+    <p class="lede">No single instrument finds ore. A massive sulfide body is betrayed together by a plume in the water, a magnetic hole, a natural voltage, the sparkle of copper in a laser plasma and the vibration of pyrite's crystal lattice. The robot reads all of them and only trusts what agrees.</p>
+    <div class="grid3" id="senseCards"></div>
+    <div class="spec2">
+      <div>
+        <h3>The laboratory on the arm: shine a laser, read the light that comes back</h3>
+        <p class="mut">LIBS burns a pinhead of rock into a 10,000 °C plasma whose atoms glow at their own wavelengths. Raman reads how crystal bonds vibrate, so it tells pyrite from chalcopyrite and aragonite from calcite. Pick a sample.</p>
+        <div class="seg" role="group" aria-label="Technique" style="margin-top:6px"><button type="button" id="sLibs" aria-pressed="true">LIBS: elements</button><button type="button" id="sRaman" aria-pressed="false">Raman: minerals</button></div>
+        <div class="samp" id="sampBtns" role="group" aria-label="Sample"></div>
+        <div class="fig chart" id="chSpec" style="min-height:290px"></div>
+        <div class="els" id="specEls"></div>
+        <p class="note">Line and peak positions are real; intensities are illustrative. Underwater, the plasma is squeezed by pressure, so the robot uses long laser pulses and keeps the water path under 1 cm (water absorbs 1064 nm light at about 14% per centimetre).</p>
+      </div>
+      <div>
+        <h3>Why the lab has to touch the rock</h3>
+        <div class="scroll"><table id="reachT"></table></div>
+      </div>
+    </div>
+    <h3 style="margin-top:34px">Which senses catch which treasure</h3>
+    <p class="mut">Three dots mean a primary signature, one dot a weak or supporting clue. Tap a row for the numbers the robot expects to see.</p>
+    <div class="spec2" style="margin-top:8px">
+      <div class="scroll"><table class="mx" id="mxT"></table></div>
+      <div class="card" id="mxD" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band z5" id="resources" data-depth="2500" data-zone="midnight zone">
+  <div class="wrap">
+    <div class="hd"><h2>Every kind of seafloor treasure lies within the robot's 6,000 m reach</h2><div class="dz">2,500 m<small>midnight zone</small></div></div>
+    <p class="lede">Reefs and placer sands sit in sunlit shallows, phosphorite and crusts on the flanks of seamounts, sulfide chimneys along volcanic arcs and ridges, nodules and rare-earth muds on the abyssal plains. Only the hadal trenches, 1–2% of the seafloor, are out of range.</p>
+    <div class="fig chart" id="chRes" style="min-height:430px"></div>
+    <div class="rcards" id="resCards"></div>
+  </div>
+</section>
+
+<section class="band z6" id="origins" data-depth="4000" data-zone="abyssal zone">
+  <div class="wrap">
+    <div class="hd"><h2>The seafloor keeps records from last summer back to the birth of the Earth</h2><div class="dz">4,000 m<small>abyssal zone</small></div></div>
+    <p class="lede">Corals log sea temperature year by year; crusts grow a millimetre every million years and caught dust from a nearby supernova; the magnetised lava stripes record every flip of the Earth's field; and vents leak helium-3 left over from the cloud the solar system formed in. Bars show the span of time each archive the robot samples can read.</p>
+    <div class="tl" id="timeline"></div>
+    <div class="grid3" id="discCards" style="margin-top:24px"></div>
+    <div class="vs">
+      <div class="card"><h3>A reef runs on sunlight</h3><p>Corals are animals that farm algae (Symbiodiniaceae) inside their tissue. The algae photosynthesise and hand over sugar; the coral builds an aragonite skeleton.</p><p class="eqn">6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂<br>Ca²⁺ + 2HCO₃⁻ → CaCO₃ + CO₂ + H₂O</p><p class="mut">Limits: light (most reef corals live above 50 m, a few to about 150 m), heat (a few weeks about 1 °C above the usual summer maximum and the algae are expelled: bleaching) and seawater chemistry (acid water dissolves aragonite).</p></div>
+      <div class="card"><h3>A vent runs on chemistry</h3><p>In total darkness, microbes harvest energy from reduced chemicals in vent fluid and fix carbon. Tubeworms, snails and shrimp live on them, often carrying the microbes inside their bodies.</p><p class="eqn">CO₂ + 4H₂S + O₂ → CH₂O + 4S + 3H₂O<br>CO₂ + 4H₂ → CH₄ + 2H₂O</p><p class="mut">The hottest life known grows at 122 °C (a vent archaeon). The last universal common ancestor of all life probably lived like this, which is why vents are a leading place to look for how life began.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band z7" id="rules" data-depth="5000" data-zone="abyssal zone">
+  <div class="wrap">
+    <div class="hd"><h2>Rules that keep the reef alive and the expedition legal</h2><div class="dz">5,000 m<small>abyssal plain</small></div></div>
+    <p class="lede">A robot built to find resources must first be built not to destroy the places it studies. These rules are written into the safety governor, so the software cannot break them even if a mission plan asks it to.</p>
+    <ol class="rules">
+      <li><b>Look first, touch last</b>Most questions are answered by sonar, chemistry, fields and images. Samples are the last step and are counted against a permit quota.</li>
+      <li><b>A no-touch map of living coral</b>The first photo pass classifies live coral, which becomes a forbidden zone for skids, arm and lasers. Contact is allowed only on rubble, bare rock or sediment.</li>
+      <li><b>Trimmed light over reefs</b>1.5 kg positive, so vertical jets point up and away. If power fails, the robot floats off the reef instead of settling on it.</li>
+      <li><b>Seabed water speed under 0.1 m/s</b>Thrust and altitude limits from the jet calculator, at least 3 m over live coral, so no silt is stirred onto polyps.</li>
+      <li><b>No drop weights over reefs or protected areas</b>Shallow dives use the buoyancy engine only. Steel weights are released only over sediment, where they rust away harmlessly.</li>
+      <li><b>Lasers only on dead rock</b>LIBS fires only with the head in contact and the camera classifier reporting non-living rock. No laser ever points at an animal.</li>
+      <li><b>Quiet and dim</b>Sonar soft-starts and stops if marine mammals are heard. Red work lights for navigation; white strobes only for photos.</li>
+      <li><b>Active vents are looked at, not taken</b>Their animals live nowhere else. Only inactive chimneys are sampled; the active orifice gets a thin probe and a gas-tight bottle.</li>
+      <li><b>Biosecurity between sites</b>Fresh-water rinse, disinfection and inspection before moving reefs, because coral diseases and invasive species ride on equipment.</li>
+      <li><b>Coral cores only from big colonies, under permit</b>Small-diameter cores from large dome corals, the hole sealed with an inert plug that the coral overgrows.</li>
+    </ol>
+    <h3 style="margin-top:30px">Whose seafloor is it?</h3>
+    <div class="scroll" style="margin-top:8px"><table class="stack" id="lawT">
+      <thead><tr><th>Where</th><th>Who decides</th><th>What the robot needs</th></tr></thead>
+      <tbody>
+        <tr><td>Within 12 nautical miles</td><td>The coastal state, fully (territorial sea, UNCLOS)</td><td>National research permit; protected-area permits for reefs and marine parks</td></tr>
+        <tr><td>Exclusive economic zone, to 200 nm</td><td>The coastal state controls resources and research (UNCLOS Part XIII)</td><td>Research consent applied for in advance. In India, reef-building corals are protected under the Wildlife (Protection) Act, so any coral sample needs a permit</td></tr>
+        <tr><td>Seabed beyond national jurisdiction ("the Area")</td><td>The International Seabed Authority, for the "common heritage of mankind"</td><td>Scientific research is open; prospecting and exploration need ISA contracts with environmental baselines. Commercial-mining rules have been under negotiation for years</td></tr>
+        <tr><td>Genetic resources: microbes, sponge compounds</td><td>Nagoya Protocol inside national waters; the 2023 BBNJ (High Seas) Agreement beyond</td><td>Access permits and benefit-sharing agreements before any bioprospecting sample is used commercially</td></tr>
+        <tr><td>Coral moved across borders</td><td>CITES, Appendix II for all stony corals</td><td>Export and import permits for every coral core</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:16px">Deep-sea mining is contested: vent animals such as the scaly-foot snail were listed as endangered in 2019 because of mining claims, and many scientists call for a pause until ecosystems are understood. Ratnakar is a measuring instrument. The baselines it collects (what lives where, how fast crusts grow, how plumes spread) are exactly what any honest decision about protection or extraction needs.</p>
+  </div>
+</section>
+
+<section class="band z8" id="build" data-depth="6000" data-zone="rated depth">
+  <div class="wrap">
+    <div class="hd"><h2>The specification, the budgets and how to build it</h2><div class="dz">6,000 m<small>rated depth</small></div></div>
+    <div class="grid2">
+      <div><h3>Specification</h3><div class="scroll"><table id="specT"></table></div></div>
+      <div>
+        <h3>Power by operating mode</h3><div class="scroll"><table id="modeT"></table></div>
+      </div>
+    </div>
+    <h3 style="margin-top:32px">What could go wrong, and what the robot does about it</h3>
+    <div class="scroll"><table class="stack" id="fmeaT"></table></div>
+    <h3 style="margin-top:32px">Build it in four steps, each one useful on its own</h3>
+    <div class="road" id="road"></div>
+    <details style="margin-top:26px"><summary>Sources for the physics and the science</summary><ol class="refs" id="refs"></ol></details>
+  </div>
+</section>
+<footer><div class="wrap">Ratnakar is a concept design. Numbers are first-order engineering estimates from the model on this page; the <a href="https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6">3D CAD model</a> takes the design a step further, but a real vehicle still needs manufacturing drawings, classification-society review and pressure testing. Beyond 6,000 m lie the hadal trenches, deeper than 98% of the seafloor and outside this robot's rating.</div></footer>
+<script src="physics.js"></script>
+<script src="sim.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
