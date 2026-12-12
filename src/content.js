@@ -321,9 +321,12 @@
   ];
 
   /* The detailed 3D CAD model (a separate artifact), read off its mass tab on 6 December 2026 and grouped
-     like the concept budget. Working state: descent weights dropped. [kg, litres displaced] */
+     like the concept budget. Working state: descent weights dropped. [kg, litres displaced]
+     Served from the repository (GitHub Pages or a local server), the model sits beside this page in cad/
+     and the links go there; anywhere else they go to the hosted copy. */
+  const inRepo = typeof location !== 'undefined' && /(^|\.)github\.io$|^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const CAD = {
-    url: 'https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6',
+    url: inRepo ? 'cad/' : 'https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6',
     parts: 2042, assemblies: 57, launchKg: 2000.0, launchL: 1834.9, descentKg: 121.0, workNet: 4.1,
     length: 4.97, beam: 1.32, height: 1.18, mastTop: 1.79,
     groups: {

@@ -2,6 +2,8 @@
 
 RATNAKAR is a concept design for a 6,000 m autonomous underwater vehicle that can hover. It surveys coral reefs, follows volcanic slopes down to hydrothermal vents, finds and analyses minerals, and brings back the samples that record how the seafloor formed. Ratnākara, "mine of jewels", is a Sanskrit name for the ocean.
 
+**Live:** the [design dossier](https://shoiabgoku.github.io/coral-explorer/) and the [3D CAD model](https://shoiabgoku.github.io/coral-explorer/cad/), on GitHub Pages.
+
 The repository holds two pages:
 
 - **Design dossier** (`index.html`): the design worked out from first principles. Hull sizing against pressure, buoyancy and trim, power and range, acoustics and navigation, the sensor suite and a mission simulator, all driven by one physics engine.
@@ -18,7 +20,7 @@ The repository holds two pages:
 | Main pressure sphere | Ti-6Al-4V ELI; peak von Mises stress 551.5 MPa at 6,000 m, safety factor 1.50 on yield |
 | Proof test and collapse depths | 7,500 m and 8,900 m |
 
-## Opening it
+## Running it locally
 
 Serve the folder with any local web server, for example:
 
@@ -28,7 +30,7 @@ python -m http.server 8811
 
 Then open `http://localhost:8811/` for the dossier and `http://localhost:8811/cad/` for the CAD model. The dossier is one self-contained file and also opens straight from disk. The CAD model loads its scripts as modules, so it needs the server. It fetches three.js r169 from jsDelivr and fonts from Google Fonts, so it needs an internet connection.
 
-The dossier's **Open the full 3D CAD model** button points at a hosted copy. In this repository the model is `cad/index.html`.
+Served from GitHub Pages or a local server, the dossier's **Open the full 3D CAD model** button opens `cad/`. Anywhere else it opens a hosted copy.
 
 In the CAD model:
 

@@ -223,7 +223,7 @@ footer{padding:28px max(5vw,16px);background:#020912;color:var(--dm);font-size:1
         <div>
           <h1>Ratnakar: a robot that reads the seafloor, from coral reef to volcanic rift</h1>
           <p class="lede">A 6,000-metre, hover-capable underwater robot. It follows a reef down a volcanic slope into hydrothermal vent fields, finds hidden minerals by their chemical, magnetic, electrical and light fingerprints, and brings home samples, without touching living coral. <span class="mut">Ratnākara, "mine of jewels", is an old Sanskrit name for the ocean. Every number on this page comes from one physics model you can change.</span></p>
-          <p class="cadlink"><a class="btn" href="https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6">Open the full 3D CAD model</a><span class="mut">All 2,042 parts with materials and datasheets, sensor internals, stress analysis, drawings and STEP files.</span></p>
+          <p class="cadlink"><a class="btn" data-cad href="https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6">Open the full 3D CAD model</a><span class="mut">All 2,042 parts with materials and datasheets, sensor internals, stress analysis, drawings and STEP files.</span></p>
         </div>
         <dl class="figs" id="figs"></dl>
       </div>
@@ -538,7 +538,7 @@ footer{padding:28px max(5vw,16px);background:#020912;color:var(--dm);font-size:1
     <details style="margin-top:26px"><summary>Sources for the physics and the science</summary><ol class="refs" id="refs"></ol></details>
   </div>
 </section>
-<footer><div class="wrap">Ratnakar is a concept design. Numbers are first-order engineering estimates from the model on this page; the <a href="https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6">3D CAD model</a> takes the design a step further, but a real vehicle still needs manufacturing drawings, classification-society review and pressure testing. Beyond 6,000 m lie the hadal trenches, deeper than 98% of the seafloor and outside this robot's rating.</div></footer>
+<footer><div class="wrap">Ratnakar is a concept design. Numbers are first-order engineering estimates from the model on this page; the <a data-cad href="https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6">3D CAD model</a> takes the design a step further, but a real vehicle still needs manufacturing drawings, classification-society review and pressure testing. Beyond 6,000 m lie the hadal trenches, deeper than 98% of the seafloor and outside this robot's rating.</div></footer>
 <script>
 /* RATNAKAR physics engine: ocean state, pressure structure, buoyancy, power,
    waves and sensor reach. Shared by the page (window.RTK) and tools/verify.mjs.
@@ -1518,9 +1518,12 @@ footer{padding:28px max(5vw,16px);background:#020912;color:var(--dm);font-size:1
   ];
 
   /* The detailed 3D CAD model (a separate artifact), read off its mass tab on 6 December 2026 and grouped
-     like the concept budget. Working state: descent weights dropped. [kg, litres displaced] */
+     like the concept budget. Working state: descent weights dropped. [kg, litres displaced]
+     Served from the repository (GitHub Pages or a local server), the model sits beside this page in cad/
+     and the links go there; anywhere else they go to the hosted copy. */
+  const inRepo = typeof location !== 'undefined' && /(^|\.)github\.io$|^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const CAD = {
-    url: 'https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6',
+    url: inRepo ? 'cad/' : 'https://claude.ai/artifact/9EWfo7havU2rEqcozbQwT6',
     parts: 2042, assemblies: 57, launchKg: 2000.0, launchL: 1834.9, descentKg: 121.0, workNet: 4.1,
     length: 4.97, beam: 1.32, height: 1.18, mastTop: 1.79,
     groups: {
@@ -2482,6 +2485,7 @@ footer{padding:28px max(5vw,16px);background:#020912;color:var(--dm);font-size:1
   powInit();
   buoyInit();
   cadCompare();
+  for (const a of document.querySelectorAll('a[data-cad]')) a.href = C.CAD.url;   // cad/ when served from the repository
   wavesInit();
   linkInit();
   jetInit();

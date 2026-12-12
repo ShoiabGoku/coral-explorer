@@ -945,6 +945,7 @@
   powInit();
   buoyInit();
   cadCompare();
+  for (const a of document.querySelectorAll('a[data-cad]')) a.href = C.CAD.url;   // cad/ when served from the repository
   wavesInit();
   linkInit();
   jetInit();
